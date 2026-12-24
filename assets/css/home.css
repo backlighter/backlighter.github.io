@@ -46,7 +46,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .header-inner { min-height: calc(var(--header-height) - 1px); display: grid; grid-template-columns: 24% minmax(0, 1fr) auto; align-items: center; }
 .site-name { justify-self: start; display: inline-flex; align-items: center; gap: 11px; color: var(--heading); font-size: 1.25rem; font-weight: 750; letter-spacing: -.045em; }
 .site-name img { display: block; flex: none; }
-.site-nav { display: flex; align-self: stretch; gap: clamp(17px, 2.9vw, 44px); }
+.site-nav { display: flex; align-self: stretch; gap: clamp(12px, calc(7vw - 46px), 40px); }
 .site-nav a { display: grid; align-items: center; padding-block: 2px 0; border-bottom: 3px solid transparent; color: var(--heading); font-size: .94rem; font-weight: 550; white-space: nowrap; }
 .site-nav a:hover, .site-nav a[aria-current] { color: var(--accent); text-decoration: none; }
 .site-nav a[aria-current] { border-bottom-color: var(--accent); }
@@ -174,6 +174,12 @@ html[lang="en"] .section-subtitle { display: none; }
   .experience-list li { --brand-size: 1.75rem; grid-template-columns: var(--brand-size) minmax(0, 1fr) minmax(0, 36%); grid-template-areas: "logo company position" "logo team position"; gap: .1rem .55rem; min-height: 48px; }
   .experience-position { line-height: 1.4; }
   .interest-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 389px) {
+  :root { --header-height: 115px; }
+  .header-inner { grid-template-rows: 46px 68px; }
+  .site-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 6px; }
+  .site-nav a { justify-items: center; }
 }
 @media (max-width: 375px) {
   :root { --gutter: 12px; }
