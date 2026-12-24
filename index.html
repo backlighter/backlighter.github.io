@@ -112,6 +112,7 @@
             <div class="map-viewport" role="group" aria-label="足迹地图" data-en-label="Footprints map" aria-describedby="map-help">
               <div class="map-layer">
                 <img src="assets/land.svg" alt="" width="1440" height="720" loading="lazy" draggable="false">
+                <img class="map-country-fill" src="assets/visited-countries.svg" alt="" width="1440" height="720" loading="lazy" draggable="false" hidden>
                 <div class="map-markers"></div>
               </div>
             </div>
@@ -131,6 +132,7 @@
               <div><dt data-en="Countries / regions">国家／地区</dt><dd id="region-count">0</dd></div>
               <div><dt data-en="Ski resorts">滑雪场</dt><dd id="ski-count">0</dd></div>
             </dl>
+            <ul class="map-city-list" aria-label="已点亮的城市" data-en-label="Visited cities" hidden></ul>
             <div class="map-detail" hidden><strong id="trip-name"></strong><span id="trip-date"></span><p id="trip-note"></p></div>
           </figcaption>
         </figure>

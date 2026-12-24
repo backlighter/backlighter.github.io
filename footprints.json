@@ -1,1 +1,6 @@
-[]
+[
+  { "name": "北京", "nameEn": "Beijing", "lat": 39.9042, "lng": 116.4074, "city": "北京", "region": "中国" },
+  { "name": "洛阳", "nameEn": "Luoyang", "lat": 34.6197, "lng": 112.4540, "city": "洛阳", "region": "中国" },
+  { "name": "东京", "nameEn": "Tokyo", "lat": 35.6762, "lng": 139.6503, "city": "东京", "region": "日本" },
+  { "name": "高山市", "nameEn": "Takayama", "lat": 36.1461, "lng": 137.2522, "city": "高山市", "region": "日本" }
+]

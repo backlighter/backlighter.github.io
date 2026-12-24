@@ -34,6 +34,7 @@
   languageButtons.forEach((button) => button.addEventListener('click', () => {
     const { language } = button.dataset;
     applyLanguage(language);
+    updateTripLanguage();
     try {
       localStorage.setItem(languageKey, language);
     } catch {
@@ -187,6 +188,9 @@
   const tripName = document.getElementById('trip-name');
   const tripDate = document.getElementById('trip-date');
   const tripNote = document.getElementById('trip-note');
+  const countryFill = layer.querySelector('.map-country-fill');
+  const cityList = document.querySelector('.map-city-list');
+  const tripEntries = new Map();
   const validTypes = new Set(['travel', 'hiking', 'skiing']);
   const cleanText = (value) => typeof value === 'string' ? value.trim() : '';
 
@@ -197,6 +201,7 @@
     if (!name || !Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) return null;
     return {
       name, lat, lng,
+      nameEn: cleanText(value.nameEn),
       type: validTypes.has(value.type) ? value.type : 'travel',
       city: cleanText(value.city),
       region: cleanText(value.region),
@@ -205,30 +210,69 @@
     };
   }
 
+  function localizedName(trip) {
+    return document.documentElement.lang === 'en' && trip.nameEn ? trip.nameEn : trip.name;
+  }
+
+  function updateTripLanguage() {
+    for (const [marker, { trip, button }] of tripEntries) {
+      const name = localizedName(trip);
+      marker.setAttribute('aria-label', name);
+      marker.title = name;
+      if (button) button.textContent = name;
+    }
+    if (activeMarker) tripName.textContent = localizedName(tripEntries.get(activeMarker).trip);
+  }
+
+  function selectMarker(marker) {
+    if (activeMarker) {
+      activeMarker.setAttribute('aria-pressed', 'false');
+      tripEntries.get(activeMarker).button?.setAttribute('aria-pressed', 'false');
+    }
+    activeMarker = marker;
+    detail.hidden = !marker;
+    if (!marker) return;
+    const { trip, button } = tripEntries.get(marker);
+    marker.setAttribute('aria-pressed', 'true');
+    button?.setAttribute('aria-pressed', 'true');
+    tripName.textContent = localizedName(trip);
+    tripDate.textContent = trip.date;
+    tripNote.textContent = trip.note;
+  }
+
   function addMarker(trip) {
     const marker = document.createElement('button');
+    const left = (trip.lng + 180) / 360;
+    const top = (90 - trip.lat) / 180;
     marker.type = 'button';
     marker.className = 'map-marker';
     marker.dataset.type = trip.type;
-    marker.dataset.left = (trip.lng + 180) / 360;
-    marker.dataset.top = (90 - trip.lat) / 180;
-    marker.style.left = `${Number(marker.dataset.left) * 100}%`;
-    marker.style.top = `${Number(marker.dataset.top) * 100}%`;
-    marker.setAttribute('aria-label', trip.name);
+    marker.dataset.left = left;
+    marker.dataset.top = top;
+    marker.style.left = `${left * 100}%`;
+    marker.style.top = `${top * 100}%`;
     marker.setAttribute('aria-pressed', 'false');
-    marker.addEventListener('click', () => {
-      const wasActive = activeMarker === marker;
-      activeMarker?.setAttribute('aria-pressed', 'false');
-      activeMarker = wasActive ? undefined : marker;
-      if (activeMarker) {
-        marker.setAttribute('aria-pressed', 'true');
-        tripName.textContent = trip.name;
-        tripDate.textContent = trip.date;
-        tripNote.textContent = trip.note;
-      }
-      detail.hidden = !activeMarker;
-    });
+    marker.addEventListener('click', () => selectMarker(activeMarker === marker ? undefined : marker));
     markers.append(marker);
+
+    let button;
+    if (trip.city) {
+      const item = document.createElement('li');
+      button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => {
+        level = Math.max(level, zoomLevels.indexOf(8));
+        const scale = zoomLevels[level];
+        x = (.5 - left * scale) * visibleWidth;
+        y = (.5 - top * scale) * visibleHeight;
+        selectMarker(marker);
+        renderMap();
+      });
+      item.append(button);
+      cityList.append(item);
+    }
+    tripEntries.set(marker, { trip, button });
   }
 
   async function loadTripData() {
@@ -245,7 +289,10 @@
       document.getElementById('region-count').textContent = count(trips.map((trip) => trip.region));
       document.getElementById('ski-count').textContent = count(trips.filter((trip) => trip.type === 'skiing').map((trip) => trip.name));
       emptyMessage.hidden = true;
+      countryFill.hidden = false;
+      cityList.hidden = !cityList.childElementCount;
       stats.hidden = false;
+      updateTripLanguage();
       renderMap();
     } catch {
       emptyMessage.hidden = true;
